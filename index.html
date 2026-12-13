@@ -83,6 +83,16 @@
     #sceneTitle{max-width:54vw;font-size:14px}
     .iconBtn{width:54px;height:50px}
   }
+
+/* v0.4 responsive layout */
+.tile{justify-items:stretch!important}.tileArt{position:relative}.tileArt svg{position:absolute;inset:0;margin:auto}.tileLabel{text-align:center!important;justify-self:stretch}
+#menu{padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:9px;background:radial-gradient(ellipse at top,#4ac8ed,#087eaa 65%,#07547e);}
+#hero{display:none} #topbar{flex:0 0 auto} #brandBubble{width:40px;height:40px} #brandBubble span{font-size:22px} #subtitle{font-size:11px} #footerNote{font-size:10px;flex:none} h1{font-size:clamp(17px,3.2vw,30px)} .pillBtn{min-height:44px;padding:7px 12px} #tiles{margin:0;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));min-height:0}
+.tile{padding:7px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3px;border:2px solid #fff;border-radius:18px;min-height:0;min-width:0;isolation:isolate;box-shadow:0 4px 0 #07547e; background:linear-gradient(155deg,#fff,#c9f3ff)}
+.tileArt{width:100%;height:100%;min-height:0;min-width:0;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse,#c4f1ff,transparent 72%);border-radius:12px}.tileArt svg{display:block;width:100%;height:100%;max-height:100%;max-width:100%;overflow:hidden;filter:drop-shadow(0 3px 2px #125c7a26)} .tileLabel{position:static;font-size:clamp(13px,2.2vmin,21px);line-height:1.1;padding:2px 0;overflow-wrap:anywhere}.tileLabel small{display:block;font-size:clamp(10px,1.5vmin,14px);margin-top:2px}
+#play{display:none;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding: max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));} #hud{position:static;pointer-events:auto;gap:6px} #hud .left,#hud .right{gap:6px} .iconBtn{width:46px;height:44px;font-size:22px;border-radius:12px} #sceneTitle{padding:6px 9px;max-width:none;flex:1;font-size:clamp(13px,2.5vw,22px)} #sceneTitle small{font-size:10px} #hint{position:static;font-size:clamp(12px,2vw,16px);min-height:18px;line-height:1.15} #stage{display:grid;grid-template-columns:minmax(86px,23%) minmax(0,1fr);min-height:0;gap:8px} #characterDock{display:grid;place-items:center;min-height:0;min-width:0;background:linear-gradient(180deg,#b8f5ff55,#024b7d44);border-radius:18px;overflow:hidden;padding:8px; border:1px solid #ffffff50} #characterDock svg{display:block;width:100%;height:100%;max-width:220px;max-height:100%;filter:drop-shadow(0 5px 3px #024a7955)} #characterDock:active svg{transform:scale(.94)} #canvas{position:relative;inset:auto;display:block;width:100%;height:100%;min-width:0;min-height:0;border-radius:18px;border:1px solid #ffffff50;touch-action:none} #arena{min-width:0;min-height:0;position:relative;overflow:hidden;border-radius:18px} #canvas{position:absolute;inset:0} dialog{width:min(90vw,390px);max-height:90dvh;overflow:auto;touch-action:auto} input[type=range]{touch-action:auto}
+@media(orientation:portrait){#tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))} #stage{grid-template-columns:1fr;grid-template-rows:minmax(70px,22%) minmax(0,1fr)} #characterDock svg{max-width:100%;max-height:100%} #characterDock{padding:3px} #sceneTitle small{display:none}}
+@media(max-height:450px) and (orientation:landscape){#brandBubble,#subtitle,#footerNote,.tileLabel small{display:none} #menu{gap:5px;padding-top:6px;padding-bottom:6px} #tiles{gap:7px} .tile{padding:4px;gap:0} #play{gap:5px} #sceneTitle small{display:none} .iconBtn{height:38px;width:42px} }
 </style>
 </head>
 <body>
@@ -92,7 +102,7 @@
         <div id="brandBubble"><span>🫧</span></div>
         <div>
           <h1>Bubble Guppies Playroom</h1>
-          <div id="subtitle">Unofficial fan demo · custom art · touchscreen play</div>
+          <div id="subtitle">Fan-made playroom · v0.4</div>
         </div>
       </div>
       <button id="volumeBtn" class="pillBtn" aria-label="Sound settings"><span id="volIcon">🔊</span><div><div>Sound</div><small id="volSummary">80%</small></div></button>
@@ -114,7 +124,7 @@
     </div>
 
     <div id="tiles"></div>
-    <div id="footerNote">Made for quick testing on iPhone, iPad, computer and the future Fire tablet gift build.</div>
+    <div id="footerNote">Unofficial fan art • no ads • no purchases</div>
   </section>
 
   <section id="play">
@@ -128,7 +138,7 @@
         <button id="libraryBtn" class="iconBtn" aria-label="Original games">🎮</button>
       </div>
     </div>
-    <canvas id="canvas"></canvas>
+    <div id="stage"><button id="characterDock" aria-label="Play with your character"></button><div id="arena"><canvas id="canvas"></canvas></div></div>
     <div id="hint">Touch anywhere to play</div>
   </section>
 
@@ -162,9 +172,11 @@
   const $ = id => document.getElementById(id);
   const canvas = $('canvas');
   const ctx = canvas.getContext('2d');
+  const art = {"gil": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 195\" role=\"img\" aria-label=\"Gil\"><path d=\"M79 104 Q64 105 57 123 L40 114 Q31 109 28 118 Q35 134 57 141 L78 127 M121 104 Q138 106 145 123 L162 114 Q171 110 174 119 Q167 136 145 141 L122 127\" fill=\"#f3c69c\" stroke=\"#875e56\" stroke-width=\"2\"/><path d=\"M76 106 Q100 99 124 106 L133 136 Q118 162 139 166 Q160 145 176 160 Q166 186 139 181 Q113 193 99 173 Q80 159 69 139 Z\" fill=\"#45b8e9\" stroke=\"#326e91\" stroke-width=\"2\"/><path d=\"M76 126 Q100 139 127 125\" fill=\"none\" stroke=\"white\" stroke-opacity=\".6\" stroke-width=\"4\"/><ellipse cx=\"100\" cy=\"68\" rx=\"49\" ry=\"45\" fill=\"#f3c69c\" stroke=\"#a46a58\" stroke-width=\"2\"/><path d=\"M42 65 Q29 30 60 24 L72 8 L85 22 L108 8 L113 26 Q151 25 153 70 L137 57 Q107 46 78 58 Z\" fill=\"#2589e9\" stroke=\"#2589e9\" stroke-width=\"5\" stroke-linejoin=\"round\"/><ellipse cx=\"82\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"119\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"85\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><ellipse cx=\"116\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><circle cx=\"87\" cy=\"69\" r=\"2.5\" fill=\"white\"/><circle cx=\"118\" cy=\"69\" r=\"2.5\" fill=\"white\"/><path d=\"M88 91 Q100 103 113 91\" fill=\"#9e4a46\" stroke=\"#9e4a46\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "molly": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 195\" role=\"img\" aria-label=\"Molly\"><path d=\"M79 104 Q64 105 57 123 L40 114 Q31 109 28 118 Q35 134 57 141 L78 127 M121 104 Q138 106 145 123 L162 114 Q171 110 174 119 Q167 136 145 141 L122 127\" fill=\"#b8754e\" stroke=\"#875e56\" stroke-width=\"2\"/><path d=\"M76 106 Q100 99 124 106 L133 136 Q118 162 139 166 Q160 145 176 160 Q166 186 139 181 Q113 193 99 173 Q80 159 69 139 Z\" fill=\"#e94ca8\" stroke=\"#326e91\" stroke-width=\"2\"/><path d=\"M76 126 Q100 139 127 125\" fill=\"none\" stroke=\"white\" stroke-opacity=\".6\" stroke-width=\"4\"/><ellipse cx=\"100\" cy=\"68\" rx=\"49\" ry=\"45\" fill=\"#b8754e\" stroke=\"#a46a58\" stroke-width=\"2\"/><path d=\"M37 94 Q12 48 43 25 Q72 3 110 20 Q151 16 162 60 L151 112 L134 82 L132 52 Q95 28 53 64 L55 104 Z\" fill=\"#f24ca7\" stroke=\"#f24ca7\" stroke-width=\"5\" stroke-linejoin=\"round\"/><ellipse cx=\"82\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"119\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"85\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><ellipse cx=\"116\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><circle cx=\"87\" cy=\"69\" r=\"2.5\" fill=\"white\"/><circle cx=\"118\" cy=\"69\" r=\"2.5\" fill=\"white\"/><path d=\"M88 91 Q100 103 113 91\" fill=\"#9e4a46\" stroke=\"#9e4a46\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "deema": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 195\" role=\"img\" aria-label=\"Deema\"><path d=\"M79 104 Q64 105 57 123 L40 114 Q31 109 28 118 Q35 134 57 141 L78 127 M121 104 Q138 106 145 123 L162 114 Q171 110 174 119 Q167 136 145 141 L122 127\" fill=\"#f8d1a6\" stroke=\"#875e56\" stroke-width=\"2\"/><path d=\"M76 106 Q100 99 124 106 L133 136 Q118 162 139 166 Q160 145 176 160 Q166 186 139 181 Q113 193 99 173 Q80 159 69 139 Z\" fill=\"#f68b38\" stroke=\"#326e91\" stroke-width=\"2\"/><path d=\"M76 126 Q100 139 127 125\" fill=\"none\" stroke=\"white\" stroke-opacity=\".6\" stroke-width=\"4\"/><ellipse cx=\"100\" cy=\"68\" rx=\"49\" ry=\"45\" fill=\"#f8d1a6\" stroke=\"#a46a58\" stroke-width=\"2\"/><path d=\"M40 80 Q10 57 31 36 Q15 12 47 11 Q58 -4 80 13 Q109 -2 124 18 Q153 5 161 32 Q180 52 153 77 L130 53 L65 52 Z\" fill=\"#ffd83e\" stroke=\"#ffd83e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><ellipse cx=\"82\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"119\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"85\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><ellipse cx=\"116\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><circle cx=\"87\" cy=\"69\" r=\"2.5\" fill=\"white\"/><circle cx=\"118\" cy=\"69\" r=\"2.5\" fill=\"white\"/><path d=\"M88 91 Q100 103 113 91\" fill=\"#9e4a46\" stroke=\"#9e4a46\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "oona": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 195\" role=\"img\" aria-label=\"Oona\"><path d=\"M79 104 Q64 105 57 123 L40 114 Q31 109 28 118 Q35 134 57 141 L78 127 M121 104 Q138 106 145 123 L162 114 Q171 110 174 119 Q167 136 145 141 L122 127\" fill=\"#e9b78e\" stroke=\"#875e56\" stroke-width=\"2\"/><path d=\"M76 106 Q100 99 124 106 L133 136 Q118 162 139 166 Q160 145 176 160 Q166 186 139 181 Q113 193 99 173 Q80 159 69 139 Z\" fill=\"#a775dc\" stroke=\"#326e91\" stroke-width=\"2\"/><path d=\"M76 126 Q100 139 127 125\" fill=\"none\" stroke=\"white\" stroke-opacity=\".6\" stroke-width=\"4\"/><ellipse cx=\"100\" cy=\"68\" rx=\"49\" ry=\"45\" fill=\"#e9b78e\" stroke=\"#a46a58\" stroke-width=\"2\"/><path d=\"M40 90 Q20 49 42 27 Q83 -2 122 24 Q155 35 153 80 L137 105 L126 55 Q80 39 52 72 Z\" fill=\"#8051c9\" stroke=\"#8051c9\" stroke-width=\"5\" stroke-linejoin=\"round\"/><ellipse cx=\"82\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"119\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"85\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><ellipse cx=\"116\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><circle cx=\"87\" cy=\"69\" r=\"2.5\" fill=\"white\"/><circle cx=\"118\" cy=\"69\" r=\"2.5\" fill=\"white\"/><path d=\"M88 91 Q100 103 113 91\" fill=\"#9e4a46\" stroke=\"#9e4a46\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "nonny": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 195\" role=\"img\" aria-label=\"Nonny\"><path d=\"M79 104 Q64 105 57 123 L40 114 Q31 109 28 118 Q35 134 57 141 L78 127 M121 104 Q138 106 145 123 L162 114 Q171 110 174 119 Q167 136 145 141 L122 127\" fill=\"#f8d2a5\" stroke=\"#875e56\" stroke-width=\"2\"/><path d=\"M76 106 Q100 99 124 106 L133 136 Q118 162 139 166 Q160 145 176 160 Q166 186 139 181 Q113 193 99 173 Q80 159 69 139 Z\" fill=\"#56b977\" stroke=\"#326e91\" stroke-width=\"2\"/><path d=\"M76 126 Q100 139 127 125\" fill=\"none\" stroke=\"white\" stroke-opacity=\".6\" stroke-width=\"4\"/><ellipse cx=\"100\" cy=\"68\" rx=\"49\" ry=\"45\" fill=\"#f8d2a5\" stroke=\"#a46a58\" stroke-width=\"2\"/><path d=\"M41 67 Q32 29 59 25 L81 10 L88 28 L111 17 L118 32 Q150 32 151 69 L132 50 L65 53 Z\" fill=\"#f28d31\" stroke=\"#f28d31\" stroke-width=\"5\" stroke-linejoin=\"round\"/><ellipse cx=\"82\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"119\" cy=\"70\" rx=\"12\" ry=\"17\" fill=\"white\"/><ellipse cx=\"85\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><ellipse cx=\"116\" cy=\"73\" rx=\"6\" ry=\"10\" fill=\"#28435e\"/><circle cx=\"87\" cy=\"69\" r=\"2.5\" fill=\"white\"/><circle cx=\"118\" cy=\"69\" r=\"2.5\" fill=\"white\"/><path d=\"M88 91 Q100 103 113 91\" fill=\"#9e4a46\" stroke=\"#9e4a46\" stroke-width=\"3\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"#317d9a\" stroke-width=\"5\"><rect x=\"65\" y=\"53\" width=\"32\" height=\"33\" rx=\"8\"/><rect x=\"103\" y=\"53\" width=\"32\" height=\"33\" rx=\"8\"/><path d=\"M97 67 H103\"/></g></svg>", "puppy": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 195\" role=\"img\" aria-label=\"Bubble Puppy\"><path d=\"M91 102 Q143 74 152 109 Q175 88 188 98 Q181 121 154 127 Q126 151 90 133\" fill=\"#fff2d8\" stroke=\"#9c652c\" stroke-width=\"3\"/><path d=\"M145 119 Q181 132 180 153 Q160 153 145 137 Q130 157 120 149 Q126 128 145 119\" fill=\"#60c9df\"/><ellipse cx=\"81\" cy=\"79\" rx=\"47\" ry=\"42\" fill=\"#fff2d8\"/><ellipse cx=\"43\" cy=\"72\" rx=\"18\" ry=\"38\" fill=\"#b87837\" transform=\"rotate(23 43 72)\"/><ellipse cx=\"116\" cy=\"68\" rx=\"16\" ry=\"33\" fill=\"#b87837\" transform=\"rotate(-20 116 68)\"/><ellipse cx=\"67\" cy=\"75\" rx=\"10\" ry=\"15\" fill=\"white\"/><ellipse cx=\"96\" cy=\"75\" rx=\"10\" ry=\"15\" fill=\"white\"/><circle cx=\"69\" cy=\"78\" r=\"6\" fill=\"#222\"/><circle cx=\"94\" cy=\"78\" r=\"6\" fill=\"#222\"/><ellipse cx=\"82\" cy=\"94\" rx=\"12\" ry=\"8\" fill=\"#342b30\"/><path d=\"M72 105 Q82 118 94 105\" fill=\"none\" stroke=\"#653c35\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M56 116 Q80 127 105 114\" fill=\"none\" stroke=\"#ed444d\" stroke-width=\"8\"/><circle cx=\"82\" cy=\"125\" r=\"7\" fill=\"#f7ce43\"/></svg>", "bubble": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 195\" role=\"img\" aria-label=\"Bubble Puppy\"><path d=\"M91 102 Q143 74 152 109 Q175 88 188 98 Q181 121 154 127 Q126 151 90 133\" fill=\"#fff2d8\" stroke=\"#9c652c\" stroke-width=\"3\"/><path d=\"M145 119 Q181 132 180 153 Q160 153 145 137 Q130 157 120 149 Q126 128 145 119\" fill=\"#60c9df\"/><ellipse cx=\"81\" cy=\"79\" rx=\"47\" ry=\"42\" fill=\"#fff2d8\"/><ellipse cx=\"43\" cy=\"72\" rx=\"18\" ry=\"38\" fill=\"#b87837\" transform=\"rotate(23 43 72)\"/><ellipse cx=\"116\" cy=\"68\" rx=\"16\" ry=\"33\" fill=\"#b87837\" transform=\"rotate(-20 116 68)\"/><ellipse cx=\"67\" cy=\"75\" rx=\"10\" ry=\"15\" fill=\"white\"/><ellipse cx=\"96\" cy=\"75\" rx=\"10\" ry=\"15\" fill=\"white\"/><circle cx=\"69\" cy=\"78\" r=\"6\" fill=\"#222\"/><circle cx=\"94\" cy=\"78\" r=\"6\" fill=\"#222\"/><ellipse cx=\"82\" cy=\"94\" rx=\"12\" ry=\"8\" fill=\"#342b30\"/><path d=\"M72 105 Q82 118 94 105\" fill=\"none\" stroke=\"#653c35\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M56 116 Q80 127 105 114\" fill=\"none\" stroke=\"#ed444d\" stroke-width=\"8\"/><circle cx=\"82\" cy=\"125\" r=\"7\" fill=\"#f7ce43\"/></svg>"};
+  const puppyImage=new Image(); puppyImage.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art.bubble);
   let W=1,H=1, DPR=1;
   let mode = null;
-  let pointerDown = false;
+  let pointerDown = false; let lastSound=0;
   const ripples = [];
   let particles = [];
   const fish = [];
@@ -203,7 +215,7 @@
         masterGain.connect(audioCtx.destination);
       }
     }
-    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if(audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(()=>{});
     audioUnlocked = !!audioCtx;
     refreshVolume();
   }
@@ -211,6 +223,7 @@
   function refreshVolume(){
     const raw = prefs.muted ? 0 : prefs.volume / 100;
     if(masterGain && audioCtx){ masterGain.gain.setTargetAtTime(raw*0.6, audioCtx.currentTime, 0.01); }
+    $('volumeRange').value=prefs.volume;
     $('volSummary').textContent = prefs.muted ? 'Muted' : `${prefs.volume}%`;
     $('rangeValue').textContent = `${prefs.volume}%`;
     const icon = prefs.muted || prefs.volume===0 ? '🔇' : prefs.volume < 45 ? '🔉' : '🔊';
@@ -237,16 +250,16 @@
   }
 
   function chord(base){ beep(base,0.22,'sine',0.8); setTimeout(()=>beep(base*1.25,0.2,'triangle',0.55),40); }
-  function splashSound(){ beep(220+Math.random()*80,0.08,'triangle',0.6); setTimeout(()=>beep(150+Math.random()*30,0.05,'sine',0.35),35); }
+  function splashSound(){if(performance.now()-lastSound<65)return;lastSound=performance.now(); beep(220+Math.random()*80,0.08,'triangle',0.6); setTimeout(()=>beep(150+Math.random()*30,0.05,'sine',0.35),35); }
   function popSound(){ beep(650+Math.random()*180,0.06,'square',0.55); }
   function feedSound(){ beep(380,0.08,'triangle',0.5); setTimeout(()=>beep(520,0.09,'triangle',0.45),45); }
   function valveSound(on){ beep(on?260:180,0.12,'sawtooth',0.6); }
-  function scrubSound(){ beep(310+Math.random()*50,0.05,'square',0.26); }
+  function scrubSound(){if(performance.now()-lastSound<65)return;lastSound=performance.now(); beep(310+Math.random()*50,0.05,'square',0.26); }
 
   function resize(){
     DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-    W = canvas.clientWidth = innerWidth;
-    H = canvas.clientHeight = innerHeight;
+    W = Math.max(1,canvas.clientWidth);
+    H = Math.max(1,canvas.clientHeight);
     canvas.width = Math.floor(W*DPR);
     canvas.height = Math.floor(H*DPR);
     ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -388,12 +401,8 @@
       btn.className = 'tile';
       btn.innerHTML = `<div class="tileArt"></div><div class="tileLabel">${def.title}<small>${def.sub}</small></div>`;
       const artHolder = btn.querySelector('.tileArt');
-      const art = document.createElement('canvas'); art.width=300; art.height=240; art.style.width='100%'; art.style.height='100%';
-      artHolder.appendChild(art);
-      renderTileArt(art.getContext('2d'), def.art);
-      const open = () => enterScene(def.scene);
-      btn.addEventListener('click', open);
-      btn.addEventListener('pointerup', open);
+      artHolder.innerHTML = art[def.art];
+      btn.addEventListener('click', () => enterScene(def.scene));
       $('tiles').appendChild(btn);
     });
   }
@@ -505,7 +514,9 @@
     currentScene = SCENES.find(s => s.id === id);
     mode = id;
     $('menu').style.display='none';
-    $('play').style.display='block';
+    $('play').style.display='grid';
+    $('characterDock').innerHTML=art[id];
+    resize();
     $('sceneTitle').innerHTML = `${currentScene.title}<small>${currentScene.subtitle}</small>`;
     $('hint').textContent = currentScene.hint;
     resetScene();
@@ -528,7 +539,7 @@
     valves[0]=valves[1]=valves[2]=false;
   }
 
-  function spawnBubble(x=rand(W*.1,W*.9), y=rand(H*.18,H*.9), r=rand(24,54)){
+  function spawnBubble(x=rand(W*.1,W*.9), y=rand(H*.18,H*.9), r=rand(Math.min(17,W/18,H/14),Math.min(40,W/10,H/8))){
     bubbles.push({x,y,r,vy:rand(-12,-4)});
   }
 
@@ -561,7 +572,7 @@
       for(let i=bubbles.length-1;i>=0;i--){
         const b = bubbles[i];
         if((x-b.x)**2+(y-b.y)**2 < b.r*b.r){
-          hit = true; bubbles.splice(i,1); makeRipple(x,y,1.1); shower(x,y,12,190); popSound(); spawnBubble(rand(W*.12,W*.88), H+40, rand(24,54));
+          hit = true; bubbles.splice(i,1); makeRipple(x,y,1.1); shower(x,y,12,190); popSound(); spawnBubble(rand(W*.12,W*.88), H+40, rand(Math.min(17,W/18,H/14),Math.min(40,W/10,H/8)));
         }
       }
       if(!hit && down){ spawnBubble(x,y,rand(22,40)); popSound(); }
@@ -570,16 +581,17 @@
       fish.forEach(f=>{ f.target={x:x+rand(-30,30), y:y+rand(-22,22)}; });
       feedSound();
     } else if(mode==='nonny'){
-      const positions = [W*.24,W*.5,W*.76];
+      if(!down)return;
+      const positions = [W*.18,W*.5,W*.82];
       positions.forEach((vx,i)=>{
         const vy = H*.36;
-        if((x-vx)**2 + (y-vy)**2 < (Math.min(54,W/10))**2){ valves[i]=!valves[i]; valveSound(valves[i]); }
+        if((x-vx)**2 + (y-vy)**2 < (Math.min(42,W/11,H/7))**2){ valves[i]=!valves[i]; valveSound(valves[i]); }
       });
     } else if(mode==='deema'){
       const shellPositions = [];
       for(let i=0;i<8;i++) shellPositions.push({x:W*((i%4)+.5)/4, y:H*(i<4?.36:.68), idx:i});
       shellPositions.forEach(s=>{
-        if((x-s.x)**2+(y-s.y)**2 < (Math.min(W/9,H/7))**2){
+        if((x-s.x)**2+(y-s.y)**2 < (Math.min(W/10,H/7))**2){
           notes.push({x:s.x,y:s.y-24,text:['Do','Re','Mi','Fa','So','La','Ti','♪'][s.idx],life:1,age:0,color:`hsl(${s.idx*42},80%,70%)`});
           const scale=[262,294,330,349,392,440,494,523];
           beep(scale[s.idx],0.18,'triangle',0.7);
@@ -588,7 +600,7 @@
       });
     } else if(mode==='molly'){
       makeRipple(x,y,.8,'rgba(255,255,255,.65)'); shower(x,y,6,190); scrubSound();
-      for(let i=0;i<3;i++) tubsuds.push({x:x+rand(-30,30),y:y+rand(-26,26),r:rand(14,30),a:rand(.35,.65)});
+      if(tubsuds.length>70)tubsuds.splice(0,3); for(let i=0;i<3;i++) tubsuds.push({x:x+rand(-30,30),y:y+rand(-26,26),r:rand(14,30),a:rand(.35,.65)});
     }
   }
 
@@ -609,32 +621,27 @@
     drawBackground(now);
 
     if(mode==='gil'){
-      drawMerKid({x:W*.18,y:H*.52,s:Math.min(W,H)/220,skin:'#f6c29f',hair:'#356fd0',tail:'#58dbff',top:'#ffd767',name:'gil'});
-      ctx.fillStyle='rgba(255,255,255,.17)'; ctx.fillRect(0,H*.62,W,H*.38);
-      for(let i=0;i<3;i++) bubble(W*.72+Math.sin(now/900+i)*60,H*.28+i*110,26-i*4,.55);
+      for(let i=0;i<4;i++){const y=H*(.25+i*.17);ctx.beginPath();ctx.moveTo(0,y);for(let x=0;x<=W;x+=8)ctx.lineTo(x,y+Math.sin(x/50+now/700+i)*7);ctx.strokeStyle='rgba(181,244,255,.22)';ctx.lineWidth=3;ctx.stroke();}
     }
     else if(mode==='bubble'){
-      drawBubblePuppy(W*.2,H*.63,Math.min(W,H)/300);
       ctx.fillStyle='rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(W*.2,H*.87,95,26,0,0,Math.PI*2); ctx.fill();
       for(let b of bubbles){ b.y += b.vy*dt; if(b.y < -80){ b.y = H+60; b.x=rand(W*.1,W*.9);} bubble(b.x,b.y,b.r,.85); }
     }
     else if(mode==='oona'){
-      drawMerKid({x:W*.15,y:H*.56,s:Math.min(W,H)/220,skin:'#f6c29f',hair:'#f2c35b',tail:'#b26dff',top:'#ff93a8',name:'oona'});
       fish.forEach(f=>{
         if(f.target){ f.vx += (f.target.x - f.x)*dt*1.6; f.vy += (f.target.y - f.y)*dt*1.6; }
         f.vx += rand(-5,5)*dt; f.vy += rand(-5,5)*dt;
         const speed = Math.hypot(f.vx,f.vy); if(speed>70){ f.vx*=0.96; f.vy*=0.96; }
         f.x += f.vx*dt; f.y += f.vy*dt;
-        if(f.x<70||f.x>W-50) f.vx*=-1; if(f.y<H*.24||f.y>H-60) f.vy*=-1;
+        if(f.x<25||f.x>W-25){f.vx*=-1;f.x=Math.max(25,Math.min(W-25,f.x));} if(f.y<25||f.y>H-25){f.vy*=-1;f.y=Math.max(25,Math.min(H-25,f.y));}
         drawFishFriend(f.x,f.y,1.15,f.color);
       });
       particles.filter(p=>p.h===45).forEach(p=>{ bubble(p.x,p.y,p.r*.9,.5); });
     }
     else if(mode==='nonny'){
-      drawMerKid({x:W*.14,y:H*.58,s:Math.min(W,H)/220,skin:'#f6c29f',hair:'#76d85e',tail:'#7ee071',top:'#95e46e',name:'nonny'});
-      const xs=[W*.24,W*.5,W*.76];
+      const xs=[W*.18,W*.5,W*.82];
       xs.forEach((x,i)=>{
-        const y=H*.36; const r=Math.min(52,W/10);
+        const y=H*.36; const r=Math.min(42,W/11,H/7);
         circle(x,y,r,valves[i]?'#ffd763':'#9cc2db','#21587f',4);
         for(let j=0;j<6;j++){ const a=j*Math.PI/3 + (valves[i]?now/450:0); ctx.strokeStyle='#21587f'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(a)*r*.78, y+Math.sin(a)*r*.78); ctx.stroke(); }
         ctx.fillStyle='#cfe3ea'; ctx.fillRect(x-12,y+r,24,H*.36);
@@ -645,25 +652,23 @@
       });
     }
     else if(mode==='deema'){
-      drawMerKid({x:W*.14,y:H*.56,s:Math.min(W,H)/220,skin:'#f6c29f',hair:'#c15ccf',tail:'#ffa55b',top:'#ffd864',name:'deema'});
       for(let i=0;i<8;i++){
-        const x=W*((i%4)+.5)/4, y=H*(i<4?.36:.68), r=Math.min(W/12,H/8);
-        circle(x,y,r,`hsl(${i*42},70%,66%)`,'rgba(255,255,255,.8)',3);
+        const x=W*((i%4)+.5)/4, y=H*(i<4?.36:.68), r=Math.min(W/10,H/7);
+        ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.moveTo(0,r*.85);for(let k=0;k<=8;k++){let a=Math.PI+k*Math.PI/8;let rr=r*(k%2?.92:1.04);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.lineTo(r*.75,r*.35);ctx.quadraticCurveTo(0,r*.95,-r*.75,r*.35);ctx.closePath();ctx.fillStyle=`hsl(${i*42},76%,67%)`;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#effcff';ctx.stroke();for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(0,r*.55);ctx.lineTo(k*r*.32,-r*.65+Math.abs(k)*r*.12);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;ctx.stroke();}ctx.restore();
         ctx.fillStyle='white'; ctx.font=`bold ${Math.min(W/16,H/9)}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('♪',x,y+2);
       }
     }
     else if(mode==='molly'){
-      drawMerKid({x:W*.16,y:H*.53,s:Math.min(W,H)/220,skin:'#f6c29f',hair:'#f05fa2',tail:'#ff8bc0',top:'#ffffff',name:'molly'});
-      roundRect(W*.37,H*.54,W*.42,H*.22,24,'#b7edff','#6cbfe0',4);
-      ctx.fillStyle='#8ee1ff'; ctx.fillRect(W*.385,H*.585,W*.39,H*.17);
-      drawBubblePuppy(W*.56,H*.64,Math.min(W,H)/430);
+      roundRect(W*.16,H*.48,W*.68,H*.34,24,'#b7edff','#6cbfe0',4);
+      ctx.fillStyle='#8ee1ff'; ctx.fillRect(W*.18,H*.55,W*.64,H*.23);
+      {const size=Math.min(W*.45,H*.48);if(puppyImage.complete&&puppyImage.naturalWidth)ctx.drawImage(puppyImage,W*.5-size/2,H*.47-size*.7,size,size); }
       tubsuds.forEach(b=> bubble(b.x,b.y,b.r,b.a));
-      for(let i=0;i<12;i++) bubble(W*.43+i*24,H*.55+Math.sin(i+now/600)*6,14+((i%3)*4),.5);
+      for(let i=0;i<12;i++) bubble(W*(.2+i*.055),H*.55+Math.sin(i+now/600)*6,Math.min(14,W/40)+((i%3)*3),.5);
     }
 
     // ripples
     ripples.forEach(r=>{ r.r += dt*160*r.power; r.life -= dt; ctx.save(); ctx.globalAlpha=Math.max(0,r.life); circle(r.x,r.y,r.r,null,r.color||'rgba(255,255,255,.8)',3); ctx.restore(); });
-    ripples.splice(0, ripples.filter(r=>r.life<=0).length);
+    for(let i=ripples.length-1;i>=0;i--)if(ripples[i].life<=0)ripples.splice(i,1);
 
     // particles
     for(const p of particles){ p.age+=dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 80*dt; ctx.save(); ctx.globalAlpha=Math.max(0,1-p.age/p.life); circle(p.x,p.y,p.r,`hsla(${p.h},90%,78%,.95)`); ctx.restore(); }
@@ -682,7 +687,8 @@
   }
 
   // UI events
-  const bindPress = (el, fn) => { el.addEventListener('click', fn); el.addEventListener('pointerup', fn); };
+  const bindPress = (el, fn) => el.addEventListener('click', fn);
+  bindPress($('characterDock'),()=>{chord(370); const d=$('characterDock'); d.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:320});});
   bindPress($('homeBtn'), ()=>{ chord(240); leaveScene(); });
   bindPress($('volumeBtn'), ()=>{ ensureAudio(); $('soundDialog').showModal(); });
   bindPress($('soundBtn'), ()=>{ ensureAudio(); $('soundDialog').showModal(); });
@@ -705,7 +711,7 @@
   loadPrefs();
   resize();
   buildTiles();
-  renderMenuCharacters();
+
   populateLibrary();
   refreshVolume();
   requestAnimationFrame(animate);
